@@ -998,13 +998,15 @@ h2{font-size:clamp(32px,3.7vw,54px);line-height:1.05;letter-spacing:-.018em}
 @media print{.fx .rv,.fx .ws .w{opacity:1!important;transform:none!important;clip-path:none!important}.kcur,.rprev,.prog{display:none}}
 
 /* ===================== v9: professional pass =====================
-   Type is Archivo (variable width and weight, OFL), headings set slightly wide and tight.
+   Titles (h1 to h3) are Archivo (variable width and weight, OFL), set slightly wide and tight.
+   Everything else stays in Comic Sans with the Comic Neue fallback, as the owner asked.
    Ink headings, one orange, plain frames with one radius family (10 to 14 px), no tilt,
    no stickers, no gold. Motion: the hero video, the spec selector, the range explorer,
    the press-line diagram and quiet reveals. All of it stops for reduced motion. */
 @font-face{font-family:"Archivo";src:url("fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
 :root{
-  --font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font:"Comic Sans MS","Comic Sans","Comic Neue","Chalkboard SE","Comic Relief",cursive,sans-serif;
+  --head:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --ink:#16181d;--ink2:#3a3f47;--slate:#5d636d;--rule:#e6e3de;--rule2:#d6d2cb;--paper:#f5f5f3;--studio:#e4e2de;
   --o:#ff6600;--o2:#ff7a1f;--od:#b84800;--odd:#8f3700;--tint:#fff3ea;--tint2:#ffe3cf;
   --og:#ff6600;--dk:#16181d;--dkg:#16181d;
@@ -1014,7 +1016,8 @@ h2{font-size:clamp(32px,3.7vw,54px);line-height:1.05;letter-spacing:-.018em}
   --lift:0 24px 48px -30px rgb(22 24 29/.45);--lift2:var(--lift);
 }
 body{font:400 17px/1.6 var(--font);color:var(--ink);font-optical-sizing:auto;text-rendering:optimizeLegibility}
-h1,h2,h3,h4{font-family:var(--font);color:var(--ink);font-weight:600;font-stretch:108%;letter-spacing:-.022em}
+h1,h2,h3{font-family:var(--head);color:var(--ink);font-weight:600;font-stretch:108%;letter-spacing:-.022em}
+h4{font-family:var(--font);color:var(--ink);font-weight:700;letter-spacing:0}
 h1,h2{font-weight:620}
 h2{font-size:clamp(30px,3.1vw,44px);line-height:1.06}
 h3{font-size:clamp(18px,1.35vw,20px);line-height:1.25;letter-spacing:-.012em}
@@ -1351,7 +1354,7 @@ h3{font-size:clamp(18px,1.35vw,20px);line-height:1.25;letter-spacing:-.012em}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.1) translate3d(-1.4%,-1%,0)}}
 .pmedia .docket{position:relative;z-index:2;margin:-58px 22px 0;padding:16px 20px 18px;border-radius:12px;border:1px solid var(--rule);box-shadow:0 24px 48px -28px rgb(22 24 29/.45);transform:none}
 .dhead{border-bottom:1px solid var(--rule)}
-.dhead h2{font-size:13px;font-weight:600;color:var(--slate);font-stretch:100%;letter-spacing:0}
+.dhead h2{font-family:var(--font);font-size:13px;font-weight:700;color:var(--slate);font-stretch:100%;letter-spacing:0}
 .dhead span{font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
 .docket dt{color:var(--slate);font-weight:600}
 .docket dd{color:var(--ink)}

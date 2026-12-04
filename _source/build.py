@@ -3,7 +3,7 @@
 Chrome and page order follow saiimpression.com (utility bar, sticky main bar, mega menus,
 right-hand mobile drawer with search, bottom action bar, dark footer with a quote card),
 in the company's orange and white. Every picture is made with Kling from the company's own
-label photos; no customer names appear in the text. Type is Archivo (self-hosted, variable width and weight)."""
+label photos; no customer names appear in the text. Titles use Archivo; everything else Comic Sans with a Comic Neue fallback."""
 import json, os, sys
 from html import escape as E
 from urllib.parse import quote
@@ -921,10 +921,8 @@ if __name__ == '__main__':
         assert ':not([data-own])' in js7
         f.write('\n'.join([js7] + [open(os.path.join(here, n), encoding='utf-8').read() for n in ('site8b.js', 'site9.js')]))
     fd = os.path.join(A, 'fonts')
-    for n in ('comic-neue-400.woff2', 'comic-neue-700.woff2'):
-        if os.path.exists(os.path.join(fd, n)): os.remove(os.path.join(fd, n))
-    shutil.copy(os.path.join(here, 'fonts', 'archivo-var.woff2'), os.path.join(fd, 'archivo-var.woff2'))
-    shutil.copy(os.path.join(here, 'fonts', 'OFL.txt'), os.path.join(fd, 'OFL.txt'))
+    for n in ('archivo-var.woff2', 'OFL.txt', 'comic-neue-400.woff2', 'comic-neue-700.woff2', 'OFL-comic-neue.txt'):
+        shutil.copy(os.path.join(here, 'fonts', n), os.path.join(fd, n))
     vd = os.path.join(A, 'video'); os.makedirs(vd, exist_ok=True)
     for n in ('press-loop.mp4', 'press-poster.jpg'):
         shutil.copy(os.path.join(here, 'video', n), os.path.join(vd, n))

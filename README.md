@@ -10,7 +10,7 @@ The layout follows saiimpression.com, kept white with the brand orange:
 - the home page: a hero with a video of the label press, "What will your label go through?", industry pictures, labels we print, all ten ranges, a diagram of the press, the proof steps, the printer banner, common faults, FAQ, and the quote form with the map
 - a dark footer with an orange quote card and four link columns
 
-The type is Archivo, a free font (licence in `assets/fonts/OFL.txt`) served from the site itself, so it looks the same on every phone and computer. It replaced Comic Sans in v9, at the owner's request for a more professional look.
+The titles (the large headings) use Archivo, a free font (licence in `assets/fonts/OFL.txt`) served from the site itself. Everything else stays in Comic Sans MS, with the free Comic Neue font (licence in `assets/fonts/OFL-comic-neue.txt`) used on phones and computers that do not have Comic Sans. In v9 the owner asked for a more professional look on the titles only.
 
 No client logos or client names appear in the text.
 
@@ -69,7 +69,7 @@ assets/logo.png, assets/mark.png  logo and favicon
 assets/og-image.jpg               preview image for WhatsApp and social links
 assets/labels/                    product images (each in 1600 px and 800 px)
 assets/menu/                      small pictures for the menu panels
-assets/fonts/                     Archivo (free font, licence in OFL.txt)
+assets/fonts/                     Archivo for titles and Comic Neue (free fonts, licences in OFL.txt and OFL-comic-neue.txt)
 assets/video/                     the press video (MP4, under 1 MB) and its still picture
 robots.txt, sitemap.xml           for Google
 _source/                          the page copy (content.py), generator (build.py), styles, script and the saved stock list; not needed on the host
