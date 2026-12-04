@@ -932,3 +932,13 @@ if __name__ == '__main__':
     for p in PRODUCTS:
         product_page(p)
     printers_page(); stock_page(); resources_page(); contact_page(); notfound(); seo_files(); menu_thumbs()
+    # stamp the CSS and JS links with a content hash so browsers fetch the new files after each deploy
+    import hashlib
+    root = os.path.dirname(A)
+    tag = {n: hashlib.md5(open(os.path.join(A, n), 'rb').read()).hexdigest()[:8] for n in ('site.css', 'site.js')}
+    for fn in os.listdir(root):
+        if fn.endswith('.html'):
+            p = os.path.join(root, fn)
+            s = open(p, encoding='utf-8').read()
+            s = s.replace('href="assets/site.css"', 'href="assets/site.css?v=%s"' % tag['site.css']).replace('src="assets/site.js"', 'src="assets/site.js?v=%s"' % tag['site.js'])
+            open(p, 'w', encoding='utf-8').write(s)
