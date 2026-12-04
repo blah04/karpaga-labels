@@ -1,4 +1,4 @@
-# Sri Karpaga Vinayagar Labels: website (v8)
+# Sri Karpaga Vinayagar Labels: website (v9)
 
 A plain static website with 20 pages. It has no build step, framework or database, so you can upload this folder to any static host as it is. The only live data is the ready stock list, which the page reads from a Google Sheet that staff update.
 
@@ -7,10 +7,10 @@ The layout follows saiimpression.com, kept white with the brand orange:
 - a dark top bar with phone, WhatsApp and email
 - a sticky main bar with Labels, Industries and Company menus that open as large panels on hover or click, a "Printers & ribbons" pill, the call number and "Get a quote"
 - on phones, a slide-in menu with search and fold-out sections, and a fixed bottom bar (WhatsApp, Get a quote, Call)
-- the home page in the same order: hero, industry cards, product cards, all ranges, press pictures with the proof steps, printer banner, common faults, FAQ, quote form with map
+- the home page: a hero with a video of the label press, "What will your label go through?", industry pictures, labels we print, all ten ranges, a diagram of the press, the proof steps, the printer banner, common faults, FAQ, and the quote form with the map
 - a dark footer with an orange quote card and four link columns
 
-The type is Comic Sans MS, with the free Comic Neue font (in `assets/fonts/`) used on phones and computers that do not have Comic Sans.
+The type is Archivo, a free font (licence in `assets/fonts/OFL.txt`) served from the site itself, so it looks the same on every phone and computer. It replaced Comic Sans in v9, at the owner's request for a more professional look.
 
 No client logos or client names appear in the text.
 
@@ -39,12 +39,15 @@ No client logos or client names appear in the text.
 | Contact (quote form to WhatsApp or email, map) | contact.html |
 | Page not found | 404.html |
 
-## Look and movement (v8)
+## Look and movement (v9)
 
-- The home hero is a label sheet that tilts in 3D as the pointer moves, with four photo labels at different depths and a gold "since 1992" seal. Pointing at a word in the heading lifts the matching label. On phones the labels take turns.
-- A moving strip of range stickers under the hero, an industry photo grid with glass captions, work photos cut into sticker shapes (arch, round, scalloped seal, ticket), round thumbnails on the range list with a picture that follows the pointer, and arch-shaped photos with an offset outline.
-- A cursor ring that grows into an orange "Open", "View" or "Zoom" bubble over pictures, buttons that lean toward the pointer, a glass header with a scroll progress line, headings that rise word by word, and soft parallax on photos.
-- Everything still works without the movement: people who set "reduce motion" on their phone or computer get a still page.
+- Plain, consistent frames: photographs with the same rounded corners, ink headings, one orange, no sticker shapes, no tilting cards, no gold.
+- The home hero plays a short, silent, looping video of the label web running through the press, behind a white fade so the words stay easy to read. A small button pauses it. It does not load for people who set "reduce motion" or "data saver", who see a still picture instead.
+- "What will your label go through?" steps through four cases on its own and shows the face stock, adhesive and finish for each. It stops when someone points at it or picks a case.
+- The range list drives a large picture with the range's spec beside it. On phones the list shows small pictures instead.
+- A drawing of the press shows a roll being printed, foiled, die-cut and rewound. It runs only while it is on screen, and pointing at a step lights that station.
+- Inner pages: the photograph drifts slowly and the job docket rows settle in when the page opens. Sections below the fold fade up gently once.
+- Everything works without the movement.
 
 ## Ready stock list (updated by staff)
 
@@ -66,14 +69,15 @@ assets/logo.png, assets/mark.png  logo and favicon
 assets/og-image.jpg               preview image for WhatsApp and social links
 assets/labels/                    product images (each in 1600 px and 800 px)
 assets/menu/                      small pictures for the menu panels
-assets/fonts/                     Comic Neue (free font, licence in OFL.txt)
+assets/fonts/                     Archivo (free font, licence in OFL.txt)
+assets/video/                     the press video (MP4, under 1 MB) and its still picture
 robots.txt, sitemap.xml           for Google
 _source/                          the page copy (content.py), generator (build.py), styles, script and the saved stock list; not needed on the host
 ```
 
 ## Product images
 
-Every image was made with Kling AI from the company's own label photos, in the style of the owner's example shot (label rolls on a plain light-grey backdrop), plus press, finishing and industry scenes. Some pictures show brand labels the company prints. Those brands are never named in the text or image descriptions, and the site never calls them clients. Each picture was checked up close; any with mismatched, warped or misplaced labels was redone or fixed by hand. The footer says "Product images are based on our own labels".
+The press video is a 5-second Kling AI clip made from the press picture, cut into a seamless 3-second loop and mirrored so the web runs on the right. Every image was made with Kling AI from the company's own label photos, in the style of the owner's example shot (label rolls on a plain light-grey backdrop), plus press, finishing and industry scenes. Some pictures show brand labels the company prints. Those brands are never named in the text or image descriptions, and the site never calls them clients. Each picture was checked up close; any with mismatched, warped or misplaced labels was redone or fixed by hand. The footer says "Product images are based on our own labels".
 
 When real photos of the press, the unit or finished jobs are available, they can replace any file in `assets/labels/` under the same name.
 
