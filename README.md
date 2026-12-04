@@ -1,6 +1,6 @@
-# Sri Karpaga Vinayagar Labels: website (v7)
+# Sri Karpaga Vinayagar Labels: website (v8)
 
-A plain static website with 19 pages. It has no build step, framework or database, so you can upload this folder to any static host as it is.
+A plain static website with 20 pages. It has no build step, framework or database, so you can upload this folder to any static host as it is. The only live data is the ready stock list, which the page reads from a Google Sheet that staff update.
 
 The layout follows saiimpression.com, kept white with the brand orange:
 
@@ -33,10 +33,30 @@ No client logos or client names appear in the text.
 | Hologram & security labels | security-labels.html |
 | Foil, metallic & embossed labels | foil-embossed-labels.html |
 | Plain, printed & A4 sheet labels | plain-printed-labels.html |
+| Ready stock sizes (live from the stock sheet) | ready-stock.html |
 | Barcode printers, scanners & ribbons | printers-ribbons.html |
 | Artwork guide & FAQs | resources.html |
 | Contact (quote form to WhatsApp or email, map) | contact.html |
 | Page not found | 404.html |
+
+## Look and movement (v8)
+
+- The home hero is a label sheet that tilts in 3D as the pointer moves, with four photo labels at different depths and a gold "since 1992" seal. Pointing at a word in the heading lifts the matching label. On phones the labels take turns.
+- A moving strip of range stickers under the hero, an industry photo grid with glass captions, work photos cut into sticker shapes (arch, round, scalloped seal, ticket), round thumbnails on the range list with a picture that follows the pointer, and arch-shaped photos with an offset outline.
+- A cursor ring that grows into an orange "Open", "View" or "Zoom" bubble over pictures, buttons that lean toward the pointer, a glass header with a scroll progress line, headings that rise word by word, and soft parallax on photos.
+- Everything still works without the movement: people who set "reduce motion" on their phone or computer get a still page.
+
+## Ready stock list (updated by staff)
+
+The ready stock page reads this Google Sheet each time it opens:
+https://docs.google.com/spreadsheets/d/1HH7yJ5TVw2F5rMbtMRLDDEv5MbvSG09yJPONN8w9ab4/edit
+
+- Staff change only the **Stock** column (In stock, Low stock, Out of stock). The website shows the change the next time a customer opens or refreshes the page, usually within a minute or two.
+- To add a size, add a row and fill **Size**, **Shown on website as**, **Group** and **Stock**, then tick **Show on website**. Untick it to hide a row without deleting it.
+- Groups: Paper labels, Thermal labels, Colour stickers, Polyester labels, Jewellery tags, Tags, Ribbons and rolls. To hide all ribbons and rolls, untick those rows.
+- The first column, "Item (as staff know it)", is never shown on the site. Rates and prices are not in the sheet and never shown.
+- The sheet must stay shared as "Anyone with the link can view", or the page cannot read it. If it cannot, the page shows the saved list and asks customers to call.
+- The tab "How to update" in the sheet repeats these steps for staff.
 
 Other files:
 
@@ -48,7 +68,7 @@ assets/labels/                    product images (each in 1600 px and 800 px)
 assets/menu/                      small pictures for the menu panels
 assets/fonts/                     Comic Neue (free font, licence in OFL.txt)
 robots.txt, sitemap.xml           for Google
-_source/                          the page copy (content.py), generator (build.py), styles and script; not needed on the host
+_source/                          the page copy (content.py), generator (build.py), styles, script and the saved stock list; not needed on the host
 ```
 
 ## Product images

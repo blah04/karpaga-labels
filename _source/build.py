@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build the static multi-page site for Sri Karpaga Vinayagar Labels (v7).
+"""Build the static multi-page site for Sri Karpaga Vinayagar Labels (v8).
 Chrome and page order follow saiimpression.com (utility bar, sticky main bar, mega menus,
 right-hand mobile drawer with search, bottom action bar, dark footer with a quote card),
 in the company's orange and white. Every picture is made with Kling from the company's own
@@ -146,7 +146,8 @@ def menu_lists(cur):
 
 def header(cur):
     types, trades, inds, comp = menu_lists(cur)
-    lab_cur = cur in PBY or cur == 'products'
+    stock_mi = mi('ready-stock.html', 'roll', 'Ready stock sizes', 'Plain labels, tags and ribbons in stock', cur == 'stock')
+    lab_cur = cur in PBY or cur in ('products', 'stock')
     co_cur = cur in ('about', 'why-us', 'resources')
     top = f'''<div class="topbar"><div class="wrap">
   <p class="tag">Self-adhesive labels, barcode printers and ribbons<i>&middot;</i><b>Madurai</b><i>&middot;</i><b>Since 1992</b></p>
@@ -156,7 +157,7 @@ def header(cur):
     <ul class="menu">
       <li class="has{' cur' if lab_cur else ''}"><button type="button" aria-expanded="false" aria-controls="dd-labels">Labels {I['chev']}</button>
         <div class="dd" id="dd-labels">
-          <div class="mcols"><div><p class="mh">Label types</p><ul class="mi-list">{types}</ul></div><div><p class="mh">Labels by trade</p><ul class="mi-list">{trades}</ul></div>
+          <div class="mcols"><div><p class="mh">Label types</p><ul class="mi-list">{types}{stock_mi}</ul></div><div><p class="mh">Labels by trade</p><ul class="mi-list">{trades}</ul></div>
             <div class="mfoot"><a class="lnk" href="products.html">All label ranges, materials and finishes {I['arrow']}</a></div></div>
           <div class="promo"><p class="t">Send us the product. We will pick the label.</p><p>Tell us the surface, what it goes through and where it is stored. You get the face stock, adhesive and finish in writing.</p>
             <img class="pimg" src="assets/menu/labels.jpg" alt="" width="480" height="240" loading="lazy" decoding="async">
@@ -188,7 +189,7 @@ def header(cur):
     <a class="mcall" href="tel:{PHONE1_T}" aria-label="Call {PHONE1}">{I['phone']}</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">{I['menu']}</button>
   </div>
-</div></header>'''
+</div><div class="prog" aria-hidden="true"><i></i></div></header>'''
     drawer = f'''<div class="scrim" aria-hidden="true"></div>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="dtop"><a href="index.html" aria-label="{NAME}, home"><img src="assets/logo.png" alt="" width="1152" height="651"></a><button class="dx" type="button" aria-label="Close menu">{I['x']}</button></div>
@@ -196,7 +197,7 @@ def header(cur):
     <form class="dsearch" role="search"><input type="search" placeholder="Search labels, industries" aria-label="Search labels and industries" autocomplete="off"><span>{I['search']}</span></form>
     <ul class="dres" aria-live="polite"></ul>
     <ul class="acc">
-      <li><button type="button" aria-expanded="false">Labels {I['chev']}</button><div class="panel"><p class="mh">Label types</p><ul class="mi-list">{types}</ul><p class="mh">Labels by trade</p><ul class="mi-list">{trades}</ul><ul class="mi-list">{mi('products.html', 'roll', 'All label ranges', 'Materials and finishes', cur == 'products')}</ul></div></li>
+      <li><button type="button" aria-expanded="false">Labels {I['chev']}</button><div class="panel"><p class="mh">Label types</p><ul class="mi-list">{types}</ul><p class="mh">Labels by trade</p><ul class="mi-list">{trades}</ul><ul class="mi-list">{stock_mi}{mi('products.html', 'roll', 'All label ranges', 'Materials and finishes', cur == 'products')}</ul></div></li>
       <li><button type="button" aria-expanded="false">Industries {I['chev']}</button><div class="panel"><p class="mh">Industries we print for</p><ul class="mi-list">{inds}</ul></div></li>
       <li><button type="button" aria-expanded="false">Company {I['chev']}</button><div class="panel"><ul class="mi-list">{comp}</ul></div></li>
       <li><a href="contact.html">Contact</a></li>
@@ -227,7 +228,7 @@ def footer():
       <div><h4>Label types</h4><ul class="l">{types}<li><a href="products.html">All label ranges</a></li></ul></div>
       <div><h4>Labels by trade</h4><ul class="l">{trades}</ul></div>
       <div><h4>Industries</h4><ul class="l">{inds}</ul></div>
-      <div><h4>Company</h4><ul class="l"><li><a href="about.html">About us</a></li><li><a href="why-us.html">Why choose us</a></li><li><a href="printers-ribbons.html">Printers and ribbons</a></li><li><a href="resources.html">Artwork guide and FAQs</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
+      <div><h4>Company</h4><ul class="l"><li><a href="about.html">About us</a></li><li><a href="why-us.html">Why choose us</a></li><li><a href="printers-ribbons.html">Printers and ribbons</a></li><li><a href="ready-stock.html">Ready stock sizes</a></li><li><a href="resources.html">Artwork guide and FAQs</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
     </div>
   </div>
   <div class="wrap bot"><span>&copy; <span class="yr-now">2026</span> {NAME}, Madurai. GSTIN {GSTIN}</span><span>Product images are based on our own labels</span></div>
@@ -259,9 +260,15 @@ def shead(h, sub='', hid='', link=None):
 def wacard(label='WhatsApp', text=None):
     return f'<a class="wacard" href="{wa_link(text) if text else wa_link()}" target="_blank" rel="noopener"><i>{I["wa"]}</i><span><small>{label}</small><b>{PHONE1}</b></span></a>'
 
-def board(inner, cls=''):
+SEAL_D = "M50.00 4.00A6.2 6.2 0 0 1 62.96 5.86A6.2 6.2 0 0 1 74.87 11.30A6.2 6.2 0 0 1 84.76 19.88A6.2 6.2 0 0 1 91.84 30.89A6.2 6.2 0 0 1 95.53 43.45A6.2 6.2 0 0 1 95.53 56.55A6.2 6.2 0 0 1 91.84 69.11A6.2 6.2 0 0 1 84.76 80.12A6.2 6.2 0 0 1 74.87 88.70A6.2 6.2 0 0 1 62.96 94.14A6.2 6.2 0 0 1 50.00 96.00A6.2 6.2 0 0 1 37.04 94.14A6.2 6.2 0 0 1 25.13 88.70A6.2 6.2 0 0 1 15.24 80.12A6.2 6.2 0 0 1 8.16 69.11A6.2 6.2 0 0 1 4.47 56.55A6.2 6.2 0 0 1 4.47 43.45A6.2 6.2 0 0 1 8.16 30.89A6.2 6.2 0 0 1 15.24 19.88A6.2 6.2 0 0 1 25.13 11.30A6.2 6.2 0 0 1 37.04 5.86A6.2 6.2 0 0 1 50.00 4.00Z"
+def seal_svg(fill='url(#sg)'):
+    return f'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9c"/><stop offset=".45" stop-color="#d9b25a"/><stop offset="1" stop-color="#b98d34"/></linearGradient></defs><path d="{SEAL_D}" fill="{fill}"/><circle cx="50" cy="50" r="36" fill="none" stroke="#7a5a17" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 3"/></svg>'
+
+def board(inner, cls='', tilt=7, seal=False):
     cm = ''.join(f'<i style="--c:{c}"></i>' for c in ('#00a0e0', '#e4007c', '#ffe100', '#1d1f24', '#ff6600', '#c9a24b'))
-    return f'<div class="board {cls}"><span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span><div class="cmyk" aria-hidden="true">{cm}</div>{inner}</div>'
+    sl = f'<div class="seal" aria-hidden="true"><div class="si">{seal_svg()}<span><small>since</small><b>1992</b><small>Madurai</small></span></div></div>' if seal else ''
+    return (f'<div class="stage" data-tilt="{tilt}"><div class="board {cls}"><span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>'
+            f'<div class="cmyk" aria-hidden="true">{cm}</div>{inner}{sl}<i class="sheen" aria-hidden="true"></i></div></div>')
 
 def docket(p):
     rows = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in p['docket'][:6])
@@ -275,38 +282,40 @@ def phero(trail, h1, lead, image=None, alt='', ctas=True, product=None, extra=''
         c = f'<div class="ctas"><a class="btn p" href="{q}"{dp}>Get my quote {AR}</a>{wacard()}</div>'
     right = ''
     if image:
-        right = board(f'<figure class="shot" style="margin:0">{img(image, alt, lazy=False, sizes="(max-width: 960px) 100vw, 46vw")}</figure>{extra}', 'pboard')
-    return f'''<section class="phero{'' if image else ' slim'}"><div class="wrap">
+        right = board(f'<figure class="shot" style="margin:0">{img(image, alt, lazy=False, sizes="(max-width: 960px) 100vw, 46vw")}</figure>{extra}', 'pboard', tilt=4)
+    return f'''<section class="phero{'' if image else ' slim'}"><div class="hglow" aria-hidden="true"></div><div class="wrap">
   <div>{crumbs(trail)}<h1>{h1}</h1><p class="lead">{lead}</p>{c}</div>{right}
 </div></section>'''
 
 def industry_grid(cls='sec'):
-    cs = ''.join(f'<a class="ind" href="industries.html#{k}"><figure>{img(im, alt, sizes="(max-width: 1000px) 50vw, 25vw")}</figure><div class="b"><h3>{n}</h3><p>{IND_LINE[k]}</p></div></a>' for k, n, line, typ, rngs, im, alt in INDUSTRIES)
+    cs = ''.join(f'<a class="ind" href="industries.html#{k}" data-cursor="Open"><figure>{img(im, alt, sizes=("(max-width: 1000px) 100vw, 50vw" if j == 0 else "(max-width: 1000px) 50vw, 25vw"))}</figure><i class="ic">{I[IND_ICON[k]]}</i><span class="go">{I["arrow"]}</span><div class="b"><h3>{n}</h3><p>{IND_LINE[k]}</p></div></a>' for j, (k, n, line, typ, rngs, im, alt) in enumerate(INDUSTRIES))
     return f'''<section class="{cls}" aria-labelledby="in-h"><div class="wrap">
   {shead('Every trade asks something different of a label', 'Pick yours. Each one shows the labels we make for it and the ranges to look at.', 'in-h')}
-  <div class="inds">{cs}</div>
+  <div class="inds bento">{cs}</div>
   <div class="after"><a class="opill" href="contact.html#quote">Not on the list? Describe the product {I['arrow']}</a></div>
 </div></section>'''
 
 def work(cls='sec', title='Labels we print again and again', sub='Hologram strips, metallic rolls, shaped stickers and showroom rolls, printed and finished at our unit in Madurai.'):
-    cs = ''.join(f'<a class="wcard" href="{slug}.html"><figure>{img(im, alt, sizes="(max-width: 1000px) 50vw, 25vw")}</figure><h3>{t}</h3><p>{d}</p><span class="lnk">{l} {I["arrow"]}</span><i class="flap" aria-hidden="true"></i></a>' for im, alt, t, d, slug, l in WORK)
+    shapes = [('arch', -2.5), ('round', 2), ('seal', -1.5), ('ticket', 2.5)]
+    cs = ''.join(f'<a class="wcard" href="{slug}.html" data-cursor="Open"><figure class="stk sh-{shapes[j % 4][0]}" style="--r:{shapes[j % 4][1]}deg"><span>{img(im, alt, sizes="(max-width: 1000px) 50vw, 25vw")}</span></figure><h3>{t}</h3><p>{d}</p><span class="lnk">{l} {I["arrow"]}</span></a>' for j, (im, alt, t, d, slug, l) in enumerate(WORK))
     return f'''<section class="{cls}" aria-labelledby="wk-h"><div class="wrap">
   {shead(title, sub, 'wk-h')}
   <div class="works">{cs}</div>
 </div></section>'''
 
-def range_rows(cls='sec tint', title='Ten label ranges, one unit in Madurai', sub='Not sure which you need? Start with the closest. We will tell you if a simpler label will do the job.', hid='rg-h'):
-    rs = ''.join(f'<li><a href="{p["slug"]}.html"><span class="th">{img(p["img"], p["alt"], sizes="96px")}</span><h3>{p["name"]}</h3><p>{p["card"]}</p><span class="go">See the page {I["arrow"]}</span></a></li>' for p in PRODUCTS)
+def range_rows(cls='sec tint', title='Ten label ranges, one unit in Madurai', sub='Not sure which you need? Start with the closest. We will tell you if a simpler label will do the job.', hid='rg-h', link=('See ready stock sizes', 'ready-stock.html')):
+    rs = ''.join(f'<li><a href="{p["slug"]}.html" data-cursor="View"><span class="th">{img(p["img"], p["alt"], sizes="96px")}</span><h3>{p["name"]}</h3><p>{p["card"]}</p><span class="go">See the page {I["arrow"]}</span></a></li>' for p in PRODUCTS)
     return f'''<section class="{cls}" id="ranges" aria-labelledby="{hid}"><div class="wrap">
-  {shead(title, sub, hid)}
+  {shead(title, sub, hid, link)}
   <ul class="rows">{rs}</ul>
 </div></section>'''
 
 def collage(items):
     cols = [items[0::2], items[1::2]]
     def fig(s, c):
-        return f'<figure><button type="button" data-full="assets/{s}" data-cap="{E(c)}" aria-label="Enlarge: {E(c)}">{img(s, c, sizes="(max-width: 900px) 50vw, 24vw")}</button><figcaption>{c}</figcaption></figure>'
-    return '<div class="collage">' + ''.join('<div class="col">' + ''.join(fig(s, c) for s, c in col) + '</div>' for col in cols if col) + '</div>'
+        return f'<figure><button type="button" data-full="assets/{s}" data-cap="{E(c)}" aria-label="Enlarge: {E(c)}" data-cursor="Zoom">{img(s, c, sizes="(max-width: 900px) 50vw, 24vw")}</button><figcaption>{c}</figcaption></figure>'
+    sp = ['-0.05', '0.07']
+    return '<div class="collage">' + ''.join(f'<div class="col" data-speed="{sp[k]}">' + ''.join(fig(s, c) for s, c in col) + '</div>' for k, col in enumerate(cols) if col) + '</div>'
 
 def press_section(cls='sec', items=PRESS, h='Nothing prints until you approve the proof', rows=None, link=('Read the artwork guide', 'resources.html')):
     rows = rows or [('You send', 'A photo of the product, the label size, the quantity and what the label goes through.'),
@@ -320,7 +329,7 @@ def press_section(cls='sec', items=PRESS, h='Nothing prints until you approve th
 </div></section>'''
 
 def printer_band():
-    return f'''<section class="pband" aria-labelledby="pb-h">{img('labels/printer-band.jpg', 'Desktop barcode label printer with its cover open, showing a ribbon and a roll of barcode labels', sizes='100vw')}
+    return f'''<section class="pband" aria-labelledby="pb-h"><div class="pbimg" data-speed="0.12">{img('labels/printer-band.jpg', 'Desktop barcode label printer with its cover open, showing a ribbon and a roll of barcode labels', sizes='100vw')}</div>
   <div class="wrap"><div class="b"><h2 id="pb-h">The label and the printer, from one supplier</h2>
     <p>We deal in barcode printers, scanners and thermal ribbons, and wind our labels to fit them, so the first roll prints right.</p>
     <div class="ctas"><a class="btn p" href="printers-ribbons.html">See printers and ribbons {AR}</a>{wacard('Ask about your printer', 'Hello, I would like to ask about barcode printers and ribbons.')}</div></div></div>
@@ -406,16 +415,17 @@ def stock_table(rows):
 
 # ---------- pages ----------
 def home():
-    under = ''.join(f'<u style="--c:var(--{c})">{t.lower()}</u>' + (', ' if k < 2 else (' and ' if k == 2 else '')) for k, (t, c, *_r) in enumerate(HERO_CARDS))
-    labs = ''.join(f'<a class="lab" href="{slug}.html" style="--c:var(--{c})"><span class="im">{img(im, alt, lazy=False, sizes="(max-width: 960px) 50vw, 22vw")}</span><span class="t"><b>{t}</b><span>{line}</span></span><i class="flap" aria-hidden="true"></i></a>' for t, c, line, slug, im, alt in HERO_CARDS)
-    hero = f'''<section class="hero" aria-labelledby="h1"><div class="wrap">
+    under = ''.join(f'<u data-k="{k}" style="--c:var(--{c})">{t.lower()}</u>' + (', ' if k < 2 else (' and ' if k == 2 else '')) for k, (t, c, *_r) in enumerate(HERO_CARDS))
+    fan = [(-2.6, 30), (2.2, 60), (1.8, 45), (-2.2, 75)]
+    labs = ''.join(f'<a class="lab" href="{slug}.html" data-k="{k}" data-cursor="Open" style="--c:var(--{c});--r:{fan[k][0]}deg;--z:{fan[k][1]}px;--k:{k}"><span class="im">{img(im, alt, lazy=False, sizes="(max-width: 960px) 50vw, 22vw")}</span><span class="t"><b>{t}</b><span>{line}</span></span><i class="flap" aria-hidden="true"></i></a>' for k, (t, c, line, slug, im, alt) in enumerate(HERO_CARDS))
+    hero = f'''<section class="hero" aria-labelledby="h1"><div class="hglow" aria-hidden="true"></div><div class="wrap">
   <div class="copy"><h1 id="h1">Labels for products that get {under}</h1>
     <p class="lead">{NAME} is a label manufacturer in Balarengapuram, Madurai. We match the stock and adhesive to what your product goes through, print and finish at our own unit, and supply the barcode printers and ribbons that print them.</p>
     <div class="ctas"><a class="btn p" href="#get-quote">Get my quote {AR}</a>{wacard()}</div>
     <ul class="stats"><li><b>Since 1992</b><span>Family-run, in Madurai</span></li><li><b>10 label ranges</b><span>Paper, film, foil and hologram</span></li><li><b>Printers &amp; ribbons</b><span>Matched to your labels</span></li></ul></div>
-  {board(f'<div class="labs">{labs}</div>')}
+  {board(f'<div class="labs">{labs}</div>', seal=True)}
 </div></section>'''
-    body = (hero + industry_grid('sec') + work('sec paper') + range_rows('sec tint') + press_section('sec')
+    body = (hero + web_band() + industry_grid('sec') + work('sec paper') + range_rows('sec tint') + press_section('sec')
             + printer_band() + fails_cards('sec') + faq_block(FAQS[:6], cls='sec paper') + quote_location('sec'))
     page('index.html', 'Label Manufacturer in Madurai | Sri Karpaga Vinayagar Labels',
          'Self-adhesive label manufacturer in Madurai since 1992: barcode and thermal labels, textile and jewellery tags, food, pharma and beauty labels, hologram and security labels. Dealer for barcode printers and ribbons.',
@@ -433,7 +443,7 @@ def industries_page():
   <div class="copy"><h2 id="h-{k}">{n}</h2><p class="lead" style="margin-top:16px">{line}</p>
     <h3 class="sub">Labels we make for you</h3><ul class="chips">{chips}</ul>
     <div class="rlinks">{links}</div></div>
-  <figure class="photo">{img(im, alt)}</figure>
+  <figure class="photo"><i class="ol" data-speed="0.06" aria-hidden="true"></i>{img(im, alt)}</figure>
 </div></section>'''
     page('industries.html', 'Labels by Industry | Sri Karpaga Vinayagar Labels, Madurai',
          'Labels for textiles and garments, jewellery, pharma, beauty, food and sweets, automotive and engineering, retail billing and warehousing, made in Madurai.',
@@ -448,7 +458,7 @@ def about():
     <p>Our years in the industry have let us build a quality range of self-adhesive stickers and product labels, barcode labels, thermal ribbons, A4 size label sheets, hot stamping foil and holographic labels, security labels and serial number labels.</p>
     <p>We have always brought new technology and machinery into our unit. That is how a screen printing unit grew into the label supplier for textile showrooms, jewellers, bakeries, pharma companies and engineering plants.</p>
     <p>Today we are also a dealer for barcode printers, scanners and ribbons, so customers can get their labels and the equipment to print them from one place. Labels remain our main business.</p></div>
-  <figure class="photo">{img('labels/press-web.jpg', 'Label web running over the press rollers')}</figure>
+  <figure class="photo"><i class="ol" data-speed="0.06" aria-hidden="true"></i>{img('labels/press-web.jpg', 'Label web running over the press rollers')}</figure>
 </div></section>
 <section class="sec paper" aria-labelledby="tn-h"><div class="wrap">
   {shead('What has changed since 1992, and what has not', '', 'tn-h')}
@@ -481,7 +491,7 @@ def why_page():
   <div class="copy"><h2 id="qa-h">How we keep every order consistent</h2>
     <p style="margin-top:22px">A label fails in small ways: it lifts on a curved jar, the barcode will not scan, the colour drifts from the last order. These are the checks we build into every job to stop that happening.</p>
     <ul class="ticks" style="margin-top:24px"><li>Stock and adhesive chosen for your surface, storage and handling</li><li>Artwork, colours, size and text checked on the proof you approve</li><li>Barcode size, quiet zone and contrast checked before printing</li><li>Labels wound or sheeted to suit your printer or applicator</li><li>Your specifications kept on file so repeat orders match</li></ul></div>
-  <figure class="photo">{img('labels/press-rewind.jpg', 'Barcode label rolls stacked beside a rewinding machine')}</figure>
+  <figure class="photo"><i class="ol" data-speed="0.06" aria-hidden="true"></i>{img('labels/press-rewind.jpg', 'Barcode label rolls stacked beside a rewinding machine')}</figure>
 </div></section>'''
     body += steps('sec') + printer_band() + range_rows('sec tint', 'Ten label ranges, one supplier', 'From barcode rolls to gold foil sweet box seals, every range is made to your size and artwork.')
     page('why-us.html', 'Why Choose Us | Sri Karpaga Vinayagar Labels',
@@ -512,6 +522,8 @@ def products_page():
 def product_page(p):
     trail = [('Home', 'index.html'), ('Labels', 'products.html'), (p['name'], p['slug'] + '.html')]
     body = phero(trail, p['h1'], p['lead'], p['img'], p['alt'], product=p['slug'], extra=docket(p))
+    if p['slug'] in STOCK_RANGES:
+        body += stock_strip(STOCK_RANGES[p['slug']])
     kinds = ''.join(f'<li><h3>{t}</h3><p>{d}</p><a class="lnk" href="contact.html?product={p["slug"]}#quote" data-product="{p["slug"]}">Quote this label {I["arrow"]}</a></li>' for t, d in p['types'])
     uses = ''.join(f'<li>{u}</li>' for u in p['uses'])
     body += f'''<section class="sec cream" aria-labelledby="ty-h"><div class="wrap">
@@ -573,7 +585,7 @@ def printers_page():
   <div class="copy"><h2 id="tg-h">Why buy the printer, ribbon and labels together</h2>
     <ul class="ticks" style="margin-top:24px"><li>Labels wound to the right core and roll size for your printer</li><li>Ribbon matched to the label stock, so print does not smudge or fade</li><li>One number to call if something does not print right</li><li>Repeat orders of labels and ribbons from the same place</li></ul>
     <div class="ctas"><a class="btn p" href="barcode-labels.html">See our barcode labels {AR}</a></div></div>
-  <figure class="photo">{img('labels/barcode-roll.jpg', 'Barcode label roll')}</figure>
+  <figure class="photo"><i class="ol" data-speed="0.06" aria-hidden="true"></i>{img('labels/barcode-roll.jpg', 'Barcode label roll')}</figure>
 </div></section>'''
     faqs = [
         ('Do you sell barcode printers and scanners?', 'Yes. We are a dealer for barcode printers, scanners and ribbons. Tell us what you want to print and how many labels a day, and we will suggest a model.'),
@@ -639,8 +651,64 @@ def notfound():
     body = f'''<section class="phero slim"><div class="wrap"><div><h1>Page not found</h1><p class="lead">The page you were looking for has moved or no longer exists. Try our label ranges, or get in touch.</p><div class="ctas"><a class="btn p" href="products.html">See our labels {AR}</a><a class="btn o" href="contact.html">Contact us</a></div></div></div></section>'''
     page('404.html', 'Page not found | Sri Karpaga Vinayagar Labels', 'This page could not be found.', '', body)
 
+# ---------- v8: label-web ticker, ready stock ----------
+STOCK_SHEET = '1HH7yJ5TVw2F5rMbtMRLDDEv5MbvSG09yJPONN8w9ab4'
+STOCK_CSV = f'https://docs.google.com/spreadsheets/d/{STOCK_SHEET}/gviz/tq?tqx=out:csv&sheet=Stock&headers=1'
+STOCK_GROUPS = ['Paper labels', 'Thermal labels', 'Colour stickers', 'Polyester labels', 'Jewellery tags', 'Tags', 'Ribbons and rolls']
+STOCK_RANGES = {'plain-printed-labels': 'Paper labels', 'barcode-labels': 'Thermal labels', 'jewellery-labels': 'Jewellery tags'}
+
+def web_band():
+    icon = {s: ic for s, ic, _ in MENU_TYPES + MENU_TRADES}
+    shapes = ['pill', 'tag', 'soft', 'pill', 'rect', 'tag']
+    tones = ['o', 'white', 'gold', 'ink', 'holo', 'white', 'teal', 'o', 'white', 'gold']
+    def li(k, p, hidden=False):
+        t = ' tabindex="-1"' if hidden else ''
+        return f'<li><a class="tk s-{shapes[k % len(shapes)]} t-{tones[k % len(tones)]}" href="{p["slug"]}.html"{t}><i>{I[icon.get(p["slug"], "roll")]}</i>{p["nav"]}</a></li>'
+    items = ''.join(li(k, p) for k, p in enumerate(PRODUCTS))
+    stock = '<li><a class="tk s-soft t-live" href="ready-stock.html"{t}><i class="dot"></i>Ready stock sizes</a></li>'
+    copy = ''.join(li(k, p, True) for k, p in enumerate(PRODUCTS))
+    return f'''<section class="web" aria-label="Our label ranges"><div class="liner" aria-hidden="true"></div>
+  <div class="track"><ul>{items}{stock.format(t='')}</ul><ul aria-hidden="true">{copy}{stock.format(t=' tabindex="-1"')}</ul></div>
+</section>'''
+
+def stock_strip(group):
+    return f'''<section class="sec tight sstrip-sec" aria-label="Ready stock"><div class="wrap"><a class="sstrip" href="ready-stock.html#{quote(group)}" data-cursor="Open">
+  <span class="pulse" aria-hidden="true"></span><span><b>Need them today? See {group.lower()} we keep in stock</b><small>Our staff update the ready stock list every day.</small></span><span class="go">{I['arrow']}</span></a></div></section>'''
+
+def stock_page():
+    trail = [('Home', 'index.html'), ('Labels', 'products.html'), ('Ready stock sizes', 'ready-stock.html')]
+    snap = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stock', 'snapshot.json'), encoding='utf-8'))
+    snap = [{k: r[k] for k in ('size', 'type', 'group')} for r in snap if r.get('show')]
+    chips = '<button type="button" class="gchip" aria-pressed="true" data-g="">All</button>' + ''.join(f'<button type="button" class="gchip" aria-pressed="false" data-g="{g}">{g}</button>' for g in STOCK_GROUPS)
+    body = phero(trail, 'Ready stock sizes', 'Plain labels, tags and ribbons we keep in stock at our Madurai unit. Our staff update this list every day. Find your size, then call or WhatsApp to confirm and collect.', ctas=False)
+    body += f'''<section class="sec stock-sec" aria-labelledby="sk-list"><div class="wrap">
+  <h2 id="sk-list" class="sr">Stock list</h2>
+  <div class="sbar">
+    <p class="live" data-state="loading"><i aria-hidden="true"></i><span>Loading today's stock</span></p>
+    <p class="scount" aria-live="polite"></p>
+  </div>
+  <div class="sctl">
+    <label class="ssearch"><span class="sr">Search sizes</span>{I['search']}<input type="search" id="sq" placeholder="Try 50 x 25, jewellery or ribbon" autocomplete="off" inputmode="search"></label>
+    <label class="stog"><input type="checkbox" id="sin"><span class="tg"><i></i></span>Hide out of stock</label>
+  </div>
+  <div class="gchips" role="group" aria-label="Filter by group">{chips}</div>
+  <div class="sgrid" id="sgrid" data-src="{STOCK_CSV}"><noscript><p>Turn on JavaScript to see the stock list, or call {PHONE1}.</p></noscript></div>
+  <div class="sempty" hidden><h3>We don't keep that size in stock</h3><p>We print any size to order. Send the size and quantity and we will give you a date.</p>{wacard('Ask about a size', 'Hello, I need labels in this size:')}</div>
+  <p class="snote">Stock moves through the day, so please confirm on a call or WhatsApp before you come to collect. Any size not listed here is made to order.</p>
+  <script type="application/json" id="stock-snap">{json.dumps(snap, ensure_ascii=False)}</script>
+</div></section>'''
+    body += f'''<section class="sec paper" aria-labelledby="mo-h"><div class="wrap split">
+  <div class="copy"><h2 id="mo-h">Not on the list? We print it to order</h2>
+    <p style="margin-top:22px">Ready stock covers the sizes customers ask for most. Any other size, shape, stock or print is made to order at our unit, with a proof before printing.</p>
+    <div class="ctas"><a class="btn p" href="contact.html#quote">Get a quote for my size {AR}</a>{wacard()}</div></div>
+  <figure class="photo"><i class="ol" data-speed="0.06" aria-hidden="true"></i>{img('labels/plain-colour-rolls.jpg', 'Plain and colour label rolls')}</figure>
+</div></section>'''
+    page('ready-stock.html', 'Ready Stock Label Sizes in Madurai | Sri Karpaga Vinayagar Labels',
+         'Plain, thermal, polyester and jewellery labels, tags and barcode ribbons we keep in ready stock in Madurai, updated every day by our staff.',
+         'stock', body, [crumbs_ld(trail)])
+
 def seo_files():
-    pages = ['', 'about.html', 'why-us.html', 'products.html', 'industries.html'] + [p['slug'] + '.html' for p in PRODUCTS] + ['printers-ribbons.html', 'resources.html', 'contact.html']
+    pages = ['', 'about.html', 'why-us.html', 'products.html', 'industries.html'] + [p['slug'] + '.html' for p in PRODUCTS] + ['printers-ribbons.html', 'ready-stock.html', 'resources.html', 'contact.html']
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-04</lastmod><priority>{"1.0" if u == "" else "0.8"}</priority></url>\n' for u in pages) + '</urlset>\n'
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(sm)
@@ -658,9 +726,11 @@ def menu_thumbs():
 if __name__ == '__main__':
     import shutil
     here = os.path.dirname(os.path.abspath(__file__))
-    shutil.copy(os.path.join(here, 'site.css'), os.path.join(A, 'site.css'))
-    shutil.copy(os.path.join(here, 'site.js'), os.path.join(A, 'site.js'))
+    with open(os.path.join(A, 'site.css'), 'w', encoding='utf-8') as f:
+        f.write(open(os.path.join(here, 'site7.css'), encoding='utf-8').read() + '\n' + open(os.path.join(here, 'site8.css'), encoding='utf-8').read())
+    with open(os.path.join(A, 'site.js'), 'w', encoding='utf-8') as f:
+        f.write(open(os.path.join(here, 'site7.js'), encoding='utf-8').read() + '\n' + open(os.path.join(here, 'site8.js'), encoding='utf-8').read())
     home(); industries_page(); about(); why_page(); products_page()
     for p in PRODUCTS:
         product_page(p)
-    printers_page(); resources_page(); contact_page(); notfound(); seo_files(); menu_thumbs()
+    printers_page(); stock_page(); resources_page(); contact_page(); notfound(); seo_files(); menu_thumbs()
