@@ -911,15 +911,426 @@ def home():
          'Self-adhesive label manufacturer in Madurai since 1992: barcode and thermal labels, textile and jewellery tags, food, pharma and beauty labels, hologram and security labels. Dealer for barcode printers and ribbons.',
          'index', body, [{"@type": "WebSite", "@id": BASE + "#site", "url": BASE, "name": NAME, "publisher": {"@id": ORG_ID}}, faq_ld(FAQS[:6])])
 
+
+# ---------- v10: label pages show where each range is used, the build for each use and every option;
+# ---------- the ready stock page becomes a list with pictures. Appended after the v9 code.
+
+# Layer art keys (drawn by site10.js):
+#   finish: none, varnish, matte, lam, foil, holo, emboss
+#   face:   dt, chromo, pp, clear, silver, gold, holo, synthetic, petw, pets, void, colour, textured
+#   glue:   perm, strong, remov
+#   supply: roll, sheet, a4
+# Each use: name, photo, alt, what it goes through, what to tell us, then (key, text) for finish, face, glue, supply.
+BENCH = {
+ 'barcode-labels': [
+  ('Courier and dispatch cartons', 'labels/ind-logistics.jpg', 'Shipping cartons with blank labels beside colour label rolls',
+   'Printed at the packing table, stuck on corrugated board and handled all the way to the customer.',
+   'Your printer model, the label size and how many labels across the roll.',
+   ('none', 'None needed for labels used within weeks'), ('dt', 'Direct thermal paper, no ribbon needed'),
+   ('perm', 'Permanent, for corrugated board'), ('roll', 'Rolls wound to your printer, 1-up or 2-up')),
+  ('Retail price and billing', 'labels/ind-retail.jpg', 'A handheld barcode scanner beside a roll of barcode labels',
+   'Scanned at the counter many times a day, and peeled off when a price changes.',
+   'Whether the label has to come off cleanly later, and your printer model.',
+   ('none', 'Plain, or pre-printed with your logo and colour band'), ('chromo', 'Chromo paper, printed with a wax ribbon'),
+   ('remov', 'Removable, so it peels off cleanly'), ('roll', 'Rolls wound to your printer')),
+  ('Parts on the shop floor', 'labels/ind-automotive.jpg', 'A brake pad, bolts and washers beside silver and hazard label rolls',
+   'Oil, heat and rubbing on the line, and a scan at every stage.',
+   'Whether the part is oily, hot or curved when it is labelled.',
+   ('none', 'Resin print, which holds up without a varnish'), ('pets', 'White or silver polyester, non-tearable'),
+   ('perm', 'Permanent'), ('roll', 'Rolls for your barcode printer, with a resin ribbon')),
+  ('Serial numbers and warranty', 'labels/barcode-roll.jpg', 'Roll of white barcode labels with black barcodes',
+   'Read months or years later at a service desk, so the number has to stay sharp.',
+   'Where the numbering starts, and how many labels in each run.',
+   ('none', 'Your logo and fixed text pre-printed'), ('pp', 'Chromo paper or PP, numbered in sequence'),
+   ('perm', 'Permanent'), ('roll', 'Rolls in number order')),
+ ],
+ 'textile-labels': [
+  ('Dhoti and veshti folds', 'labels/hero-folded.jpg', 'A folded white dhoti with a gold-bordered label on the fold',
+   'Stuck on folded cotton, stacked in bundles and handled at every counter.',
+   'The width of the fold, and whether the label goes on the cloth or the poly pack.',
+   ('foil', 'Hot foil in gold, with embossing if you want it'), ('silver', 'Metallic silver or gold paper'),
+   ('perm', 'Permanent, chosen for cloth folds'), ('roll', 'Rolls or sheets')),
+  ('Shirt and saree packs', 'labels/ind-textiles.jpg', 'Folded white cotton dhotis beside copper, gold and silver label rolls',
+   'On poly packs and shirt boxes that are opened, closed and stacked in the showroom.',
+   'Poly pack or carton, and the size of the pack.',
+   ('varnish', 'Gloss varnish'), ('chromo', 'Chromo paper or PP, printed with your brand'),
+   ('perm', 'Permanent, for poly packs and cartons'), ('roll', 'Rolls or sheets')),
+  ('Showroom price and size tags', 'labels/brand-showroom-rolls.jpg', 'Rolls of printed showroom labels',
+   'Printed in the showroom with price, size and barcode, then read at billing.',
+   'Your barcode printer model and the details on each tag.',
+   ('none', 'Your logo pre-printed, the rest printed by you'), ('chromo', 'Chromo paper for a wax or wax-resin ribbon'),
+   ('perm', 'Permanent'), ('roll', 'Rolls wound to your printer')),
+  ('Brand protection', 'labels/brand-hologram-strip.jpg', 'A strip of hologram brand labels',
+   'Copied by others in the market, so the label has to be hard to fake.',
+   'How many designs, and whether each label needs a serial number.',
+   ('holo', 'Hologram'), ('holo', 'Holographic film'),
+   ('perm', 'Permanent'), ('roll', 'Rolls or sheets')),
+ ],
+ 'jewellery-labels': [
+  ('Gold and silver counters', 'labels/ind-jewellery.jpg', 'Gold necklace and bangles on a tray beside rolls of jewellery tags',
+   'Looped through rings and chains, handled by every customer and scanned at billing.',
+   'Your printer model and what goes on each tag: weight, purity and code.',
+   ('none', 'Plain colour'), ('synthetic', 'Tear-resistant synthetic film'),
+   ('perm', 'Permanent; the tag folds back on itself'), ('roll', 'Rolls wound for your barcode printer')),
+  ('Colour-coded counters', 'labels/jewellery-tag-rolls.jpg', 'Pink, yellow and green jewellery tag rolls',
+   'A different colour for each counter or metal, so staff sort stock at a glance.',
+   'How many colours, and which counter gets which.',
+   ('none', 'Plain white, pink, yellow, green, blue and more'), ('synthetic', 'Synthetic film in your colour'),
+   ('perm', 'Permanent'), ('roll', 'Rolls wound for your barcode printer')),
+  ('Stock checks', 'labels/jewellery-green-roll.jpg', 'A roll of green-bordered jewellery tags',
+   'Counted, scanned and tagged again at every stock check.',
+   'Whether you print the barcode in the shop, or we print it.',
+   ('none', 'Resin print that does not rub off'), ('synthetic', 'Synthetic film for a resin ribbon'),
+   ('perm', 'Permanent'), ('roll', 'Rolls wound for your barcode printer')),
+  ('Boxes and pouches', 'labels/round-gold-seals.jpg', 'A roll of round gold foil seals',
+   'Seals a jewellery box or pouch at the counter and carries the shop name home.',
+   'The box or pouch size, and the seal shape you want.',
+   ('foil', 'Gold or silver foil, with embossing'), ('chromo', 'Coated paper'),
+   ('perm', 'Permanent'), ('roll', 'Rolls')),
+ ],
+ 'pharma-labels': [
+  ('Bottles and jars', 'labels/pharma-roll.jpg', 'A roll of white pharma labels with blue bands',
+   'Filled, capped and handled, with the batch and expiry added after printing.',
+   'The bottle diameter, and how you print the batch and expiry.',
+   ('varnish', 'Gloss or matte varnish'), ('pp', 'White PP or coated paper'),
+   ('perm', 'Permanent'), ('roll', 'Rolls with blank panels for batch and expiry')),
+  ('Cartons and boxes', 'labels/ind-pharma.jpg', 'Plain medicine cartons and a blister strip beside a roll of pharma labels',
+   'Stacked, shipped and checked against the batch printed on the carton.',
+   'The carton size and the details you print yourself.',
+   ('matte', 'Matte varnish, so your coding takes'), ('chromo', 'Coated paper'),
+   ('perm', 'Permanent'), ('roll', 'Rolls')),
+  ('Tamper-evident seals', 'labels/hologram-roll.jpg', 'A roll of white labels with a hologram stripe',
+   'Across a cap or carton flap, so anyone can see if the pack was opened.',
+   'What the seal goes across: a cap, a flap or a box.',
+   ('holo', 'Hologram, with serial numbers if you need them'), ('void', 'Void film that shows a pattern when lifted'),
+   ('strong', 'Permanent, high-tack'), ('roll', 'Rolls')),
+ ],
+ 'beauty-labels': [
+  ('Cream jars and lids', 'labels/hero-oily.jpg', 'A white cream jar with a round label on the lid',
+   'Opened with creamy fingers, kept in a steamy bathroom and wiped down.',
+   'The jar diameter, and whether the label goes on the lid or the side.',
+   ('lam', 'Gloss or matte lamination'), ('pp', 'White or silver PP'),
+   ('perm', 'Permanent, for damp and oily surfaces'), ('roll', 'Rolls for hand or machine application')),
+  ('Oil and shampoo bottles', 'labels/ind-beauty.jpg', 'Cream jars and a bar of soap beside pearl and silver label rolls',
+   'Squeezed with wet, oily hands, with oil running down the side.',
+   'The bottle material, and whether the bottle is squeezed.',
+   ('lam', 'Lamination against water and oil'), ('clear', 'White or clear PP'),
+   ('perm', 'Permanent, for damp and oily surfaces'), ('roll', 'Rolls for hand or machine application')),
+  ('Front labels on the shelf', 'labels/beauty-rolls.jpg', 'Pearl-white and brushed-silver label rolls',
+   'The label that sets the look of the range on a shelf.',
+   'The bottle shape, and the colour of the bottle.',
+   ('matte', 'Matte lamination'), ('silver', 'Silver PP or polyester'),
+   ('perm', 'Permanent'), ('roll', 'Rolls')),
+  ('Gift packs', 'labels/embossed-foil-sheets.jpg', 'Embossed gold and silver foil stickers on sheets',
+   'Seen up close as a gift, so the finish has to look rich.',
+   'Your artwork, and which parts should be foil or raised.',
+   ('emboss', 'Hot foil and embossing'), ('textured', 'Textured paper or silver PP'),
+   ('perm', 'Permanent'), ('sheet', 'Rolls or sheets')),
+ ],
+ 'food-labels': [
+  ('Sweet box seals', 'labels/ind-food.jpg', 'A sweet box and laddus beside a roll of round gold seals',
+   'Seals a sweet box that is opened at home, often with oily fingers.',
+   'The box size, and whether you want a foil seal.',
+   ('foil', 'Hot foil in gold'), ('gold', 'Metallic or chromo paper'),
+   ('perm', 'Permanent'), ('roll', 'Rolls or sheets')),
+  ('Bakery and cake boxes', 'labels/round-gold-seals.jpg', 'A roll of round gold foil seals',
+   'Stuck on card boxes at the counter, sometimes kept in a cold display.',
+   'Whether the boxes go into a chiller.',
+   ('varnish', 'Gloss or matte'), ('chromo', 'Chromo paper, or PP for chilled boxes'),
+   ('perm', 'Permanent; tell us if the box is chilled'), ('roll', 'Rolls')),
+  ('Price, MRP and dates', 'labels/size-sticker-sheets.jpg', 'Sheets of printed price stickers',
+   'Price, dates and batch added at your end, and read by every shopper.',
+   'Which details you print yourself, and with what printer or stamp.',
+   ('none', 'Plain, with blank panels'), ('chromo', 'Chromo paper'),
+   ('perm', 'Permanent'), ('sheet', 'Rolls or sheets with blank panels for dates and MRP')),
+ ],
+ 'industrial-labels': [
+  ('Engine and brake parts', 'labels/hero-handled.jpg', 'A grey metal part with a silver label',
+   'Oil, heat and rubbing on the line, and a scan at each stage.',
+   'Whether the part is oily, hot or curved when it is labelled.',
+   ('none', 'Resin print for oil and rub resistance'), ('pets', 'White or silver polyester'),
+   ('strong', 'High-tack permanent'), ('roll', 'Rolls for your barcode printer')),
+  ('Screw and bulk packing', 'labels/ind-automotive.jpg', 'A brake pad, bolts and washers beside silver and hazard label rolls',
+   'On bags and cartons of fasteners that are thrown, stacked and counted.',
+   'Bag or carton, and the details on each label.',
+   ('none', 'Plain or pre-printed'), ('chromo', 'PP, or chromo paper for packing'),
+   ('strong', 'High-tack permanent'), ('sheet', 'Rolls or sheets')),
+  ('Hazard and warning', 'labels/industrial-silver-hazard.jpg', 'Silver polyester and yellow hazard label rolls',
+   'Has to stay readable on a machine for years.',
+   'Indoor or outdoor, and how far away it has to be read.',
+   ('none', 'Resin print'), ('petw', 'Polyester or PP, printed in yellow and black'),
+   ('strong', 'High-tack permanent'), ('sheet', 'Rolls or sheets')),
+  ('Serial and asset labels', 'labels/barcode-roll.jpg', 'Roll of white barcode labels with black barcodes',
+   'Read years later at a service, so the number must not wear off.',
+   'Where the numbering starts, and how many in each run.',
+   ('none', 'Resin print'), ('pets', 'Silver polyester, numbered in sequence'),
+   ('strong', 'High-tack permanent'), ('roll', 'Rolls')),
+ ],
+ 'security-labels': [
+  ('Brand holograms', 'labels/brand-hologram-strip.jpg', 'A strip of hologram brand labels',
+   'Copied in the market, so the label has to be hard to fake and easy to check.',
+   'How many designs, and whether each label needs a serial number.',
+   ('holo', 'Hologram, with hot foil if you want it'), ('holo', 'Holographic film'),
+   ('strong', 'Permanent, high-tack'), ('roll', 'Rolls or sheets')),
+  ('Void seals', 'labels/hologram-roll.jpg', 'A roll of white labels with a hologram stripe',
+   'Lifted by someone who should not, so it has to show it.',
+   'What it seals: a carton flap, a cap or a screw.',
+   ('none', 'Your printed message'), ('void', 'Void film that leaves a pattern when lifted'),
+   ('strong', 'Permanent, high-tack'), ('roll', 'Rolls')),
+  ('Shaped hologram stickers', 'labels/brand-shaped-stickers.jpg', 'Round and shaped hologram stickers on a sheet',
+   'On packs where the seal is part of the brand look.',
+   'Your shape, and its size on the pack.',
+   ('holo', 'Hologram'), ('holo', 'Holographic film, cut to your shape'),
+   ('strong', 'Permanent, high-tack'), ('sheet', 'Rolls or sheets')),
+  ('Jar and cap seals', 'labels/hero-oily.jpg', 'A white jar with a round hologram seal on the lid',
+   'Across a lid, so the pack cannot be opened without breaking the seal.',
+   'The lid diameter, and how far the seal runs down the side.',
+   ('holo', 'Hologram'), ('void', 'Holographic or void film'),
+   ('strong', 'Permanent, high-tack'), ('roll', 'Rolls')),
+ ],
+ 'foil-embossed-labels': [
+  ('Sweet and gift boxes', 'labels/round-gold-seals.jpg', 'A roll of round gold foil seals',
+   'A round seal that the customer sees first when the box is handed over.',
+   'The box size and the foil colour.',
+   ('foil', 'Hot foil in gold or silver'), ('chromo', 'Chromo or metallic paper'),
+   ('perm', 'Permanent'), ('roll', 'Rolls or sheets')),
+  ('Embossed logo stickers', 'labels/embossed-foil-sheets.jpg', 'Embossed gold and silver foil stickers on sheets',
+   'A raised logo that people touch, on boxes, bags and packs.',
+   'Your logo artwork, and which parts should be raised.',
+   ('emboss', 'Embossing with hot foil'), ('gold', 'Metallic paper'),
+   ('perm', 'Permanent'), ('sheet', 'Sheets or rolls')),
+  ('Saree and textile packs', 'labels/brand-metallic-rolls.jpg', 'Copper, gold and white metallic label rolls',
+   'Metallic labels on saree packs and dhoti folds that have to look premium.',
+   'Gold, silver or copper, and the pack it goes on.',
+   ('foil', 'Hot foil'), ('gold', 'Metallic paper or film'),
+   ('perm', 'Permanent'), ('roll', 'Rolls')),
+  ('Foil border labels', 'labels/foil-border-rolls.jpg', 'Gold and blue foil border label rolls',
+   'A plain label with a foil frame, written on or printed later.',
+   'The border colour, and whether you write or print inside.',
+   ('foil', 'Foil border'), ('chromo', 'Chromo paper'),
+   ('perm', 'Permanent'), ('roll', 'Rolls')),
+ ],
+ 'plain-printed-labels': [
+  ('Colour coding stock', 'labels/plain-colour-rolls.jpg', 'Plain colour label rolls',
+   'One colour per batch, shelf or day, so staff can sort at a glance.',
+   'How many colours, and the size.',
+   ('none', 'Plain colour'), ('colour', 'Chromo paper in solid colours'),
+   ('perm', 'Permanent or removable'), ('roll', 'Rolls')),
+  ('Price and MRP stickers', 'labels/size-sticker-sheets.jpg', 'Sheets of printed price stickers',
+   'Stuck by hand in the shop and read by every customer.',
+   'Whether you write, stamp or print the price.',
+   ('none', 'Plain, or printed in one colour'), ('chromo', 'Chromo paper, white or colour'),
+   ('remov', 'Removable, so it peels off cleanly'), ('sheet', 'Rolls or sheets')),
+  ('Logo stickers', 'labels/brand-logo-stickers.jpg', 'Sheets of printed logo stickers',
+   'Your logo on bags, boxes and parcels.',
+   'Your logo artwork and how many colours it has.',
+   ('none', 'Printed in one or more colours'), ('chromo', 'Chromo paper'),
+   ('perm', 'Permanent'), ('sheet', 'Rolls or sheets')),
+  ('Address and courier labels', 'labels/ind-logistics.jpg', 'Shipping cartons with blank labels beside colour label rolls',
+   'Addresses printed in the office and stuck on parcels.',
+   'Office laser or inkjet printer, or a label printer.',
+   ('none', 'Plain white'), ('chromo', 'Chromo or maplitho paper'),
+   ('perm', 'Permanent'), ('a4', 'A4 sheets for laser and inkjet printers')),
+ ],
+}
+
+# Options per range, all taken from the range's own docket and spec: (row label, field, [(key, name, hint)])
+OPT_STOCK = {
+ 'dt': ('Direct thermal', 'No ribbon'), 'chromo': ('Chromo paper', 'Dry, indoor'), 'maplitho': ('Maplitho', 'Write or stamp'),
+ 'pp': ('White PP', 'Water and oil'), 'clear': ('Clear PP', 'No-label look'), 'silver': ('Silver film', 'Metallic'),
+ 'gold': ('Metallic gold', 'Premium'), 'holo': ('Holographic', 'Hard to copy'), 'void': ('Void film', 'Shows tampering'),
+ 'synthetic': ('Synthetic', 'Tear-resistant'), 'petw': ('White polyester', 'Non-tearable'), 'pets': ('Silver polyester', 'Non-tearable'),
+ 'colour': ('Colour paper', 'Solid colours'), 'textured': ('Textured paper', 'Feels premium'),
+}
+OPT_FINISH = {
+ 'none': ('Plain', 'No finish'), 'preprint': ('Pre-printed', 'Logo and colour band'), 'varnish': ('Gloss', 'Varnish'),
+ 'matte': ('Matte', 'Varnish or lamination'), 'lam': ('Lamination', 'Water and oil'), 'foil': ('Hot foil', 'Gold or silver'),
+ 'emboss': ('Embossed', 'Raised to the touch'), 'holo': ('Hologram', 'Shifts with light'), 'serial': ('Serial numbers', 'In sequence'),
+ 'colour1': ('One colour', 'Printed'), 'multi': ('Multi-colour', 'Printed'),
+}
+OPT_SHAPE = {
+ 'rect': ('Rectangle', ''), 'rounded': ('Rounded corners', ''), 'oval': ('Oval', ''), 'round': ('Round', ''),
+ 'dumbbell': ('Dumbbell tag', 'Folds back'), 'strip': ('Strip', ''), 'custom': ('Your own shape', 'Die-cut'),
+}
+OPT_GLUE = {'perm': ('Permanent', ''), 'remov': ('Removable', 'Peels clean'), 'strong': ('High-tack', 'Grips hard')}
+OPT_SUPPLY = {'roll': ('Rolls', ''), 'sheet': ('Sheets', ''), 'a4': ('A4 sheets', 'Laser and inkjet')}
+OPTS = {
+ 'barcode-labels': dict(stock=['dt', 'chromo', 'pp', 'petw', 'pets'], finish=['none', 'preprint', 'serial'], shape=['rect', 'rounded'], glue=['perm', 'remov'], supply=['roll']),
+ 'textile-labels': dict(stock=['chromo', 'silver', 'gold', 'holo', 'pp'], finish=['foil', 'emboss', 'holo', 'varnish'], shape=['rect', 'oval', 'round', 'custom'], glue=['perm'], supply=['roll', 'sheet']),
+ 'jewellery-labels': dict(stock=['synthetic', 'chromo'], finish=['none', 'foil', 'emboss'], shape=['dumbbell', 'rect'], glue=['perm'], supply=['roll']),
+ 'pharma-labels': dict(stock=['chromo', 'pp', 'clear', 'petw'], finish=['varnish', 'matte', 'lam', 'serial'], shape=['rect', 'custom'], glue=['perm'], supply=['roll']),
+ 'beauty-labels': dict(stock=['pp', 'clear', 'silver', 'petw', 'textured'], finish=['lam', 'matte', 'foil', 'emboss'], shape=['rounded', 'oval', 'custom'], glue=['perm'], supply=['roll']),
+ 'food-labels': dict(stock=['chromo', 'pp', 'clear', 'gold'], finish=['varnish', 'matte', 'foil'], shape=['round', 'rect', 'custom'], glue=['perm'], supply=['roll', 'sheet']),
+ 'industrial-labels': dict(stock=['petw', 'pets', 'pp', 'chromo', 'void'], finish=['none', 'serial'], shape=['rect', 'custom'], glue=['strong'], supply=['roll', 'sheet']),
+ 'security-labels': dict(stock=['holo', 'void', 'silver'], finish=['holo', 'foil', 'serial'], shape=['rect', 'round', 'strip', 'custom'], glue=['strong'], supply=['roll', 'sheet']),
+ 'foil-embossed-labels': dict(stock=['chromo', 'gold', 'silver', 'clear'], finish=['foil', 'emboss', 'varnish', 'matte'], shape=['custom', 'round', 'oval', 'rect'], glue=['perm'], supply=['roll', 'sheet']),
+ 'plain-printed-labels': dict(stock=['chromo', 'colour', 'maplitho', 'pp', 'synthetic'], finish=['none', 'colour1', 'multi'], shape=['rect', 'round', 'oval'], glue=['perm', 'remov'], supply=['roll', 'a4']),
+}
+OPT_ROWS = [('stock', 'Face stock', OPT_STOCK), ('finish', 'Finish', OPT_FINISH), ('shape', 'Shape', OPT_SHAPE), ('glue', 'Adhesive', OPT_GLUE), ('supply', 'Supplied as', OPT_SUPPLY)]
+
+LAYER_NAMES = ('Finish', 'Face stock and print', 'Adhesive', 'Supplied as')
+
+def _short(p):
+    return p['nav'].lower()
+
+def bench_section(p, cls='sec'):
+    uses = BENCH.get(p['slug'])
+    if not uses:
+        return ''
+    tabs, panels = '', ''
+    for i, (name, src, alt, goes, ask, fin, face, glue, sup) in enumerate(uses):
+        sel = i == 0
+        small = 'assets/' + src[:-4] + '-800.jpg'
+        tabs += (f'<button type="button" role="tab" id="bn-t{i}" aria-controls="bn-p{i}" aria-selected="{"true" if sel else "false"}" tabindex="{0 if sel else -1}">'
+                 f'<span class="th"><img src="{small}" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="tn">{name}</span></button>')
+        layers = ''.join(f'<li style="--i:{k}"><span class="lay" data-l="{("finish", "face", "glue", "supply")[k]}" data-k="{kv[0]}" aria-hidden="true"></span><div><b>{LAYER_NAMES[k]}</b><span>{kv[1]}</span></div></li>'
+                         for k, kv in enumerate((fin, face, glue, sup)))
+        build = f'{name}: finish {fin[1].lower()}; face stock {face[1].lower()}; adhesive {glue[1].lower()}; supplied as {sup[1].lower()}.'
+        wa = wa_link(f'Hello, I would like a quote for {p["name"].lower()} for {name.lower()}. Build: {build} My label size and quantity: ')
+        panels += f'''<div class="bnp{' in' if sel else ''}" role="tabpanel" id="bn-p{i}" aria-labelledby="bn-t{i}"{'' if sel else ' hidden'}>
+    <div class="bnl"><figure>{img(src, alt, sizes="(max-width: 760px) 100vw, 30vw")}</figure>
+      <h3>{name}</h3><p><b>What it goes through.</b> {goes}</p><p class="ask"><b>Tell us before we quote.</b> {ask}</p></div>
+    <div class="bnr"><p class="bnh">The label we would start with</p><ol class="stk">{layers}</ol>
+      <div class="bnact"><a class="btn p" href="contact.html?product={p['slug']}#quote" data-product="{p['slug']}" data-build="{E(build)}">Quote this build {AR}</a><a class="walink" href="{wa}" target="_blank" rel="noopener">{I['wa']}Send this build on WhatsApp</a></div></div>
+  </div>'''
+    return f'''<section class="{cls} bench" aria-labelledby="bn-h"><div class="wrap">
+  {shead(f'Where {_short(p)} are used', 'Pick the closest. Each one shows what the label goes through and the build we would start with.', 'bn-h')}
+  <div class="bn" data-bench><div class="bntabs" role="tablist" aria-label="Where it is used" data-own>{tabs}</div><div class="bnpanels">{panels}</div></div>
+  <p class="bnnote">A starting point, not a final specification. We confirm the stock and adhesive for your product in writing before anything is printed.</p>
+</div></section>'''
+
+def options_section(p, cls='sec paper'):
+    o = OPTS.get(p['slug'])
+    if not o:
+        return ''
+    rows = ''
+    for field, label, table in OPT_ROWS:
+        keys = o[field]
+        chips = ''
+        for j, k in enumerate(keys):
+            nm, hint = table[k]
+            chips += (f'<label class="opt"><input type="radio" name="{field}" value="{k}" data-name="{E(nm)}"{" checked" if j == 0 else ""}>'
+                      f'<span class="osw" data-f="{field}" data-k="{k}" aria-hidden="true"></span><span class="on"><b>{nm}</b>{f"<small>{hint}</small>" if hint else ""}</span></label>')
+        one = ' one' if len(keys) == 1 else ''
+        rows += f'<fieldset class="orow{one}"><legend>{label}</legend><div class="ochips">{chips}</div></fieldset>'
+    return f'''<section class="{cls} build" aria-labelledby="bd-h"><div class="wrap">
+  {shead('Options for this range', 'Every face stock, finish, shape, adhesive and format we offer for these labels. Pick one in each row to see it, then send us the build.', 'bd-h')}
+  <div class="bld" data-build-range="{p['slug']}" data-range-name="{E(p['name'])}">
+    <form class="bopts" onsubmit="return false">{rows}</form>
+    <aside class="bprev"><div class="pv" aria-hidden="true"></div><p class="psum" aria-live="polite"></p>
+      <div class="pact"><a class="btn p" href="contact.html?product={p['slug']}#quote" data-product="{p['slug']}" data-build="">Quote this build {AR}</a><a class="walink" href="{wa_link()}" target="_blank" rel="noopener">{I['wa']}Send on WhatsApp</a></div>
+      <p class="pnote">The picture shows the look, not your artwork. Size is up to you: tell us the width and height.</p></aside>
+  </div>
+</div></section>'''
+
+def product_page(p):
+    trail = [('Home', 'index.html'), ('Labels', 'products.html'), (p['name'], p['slug'] + '.html')]
+    body = phero(trail, p['h1'], p['lead'], p['img'], p['alt'], product=p['slug'], extra=docket(p))
+    if p['slug'] in STOCK_RANGES:
+        body += stock_strip(STOCK_RANGES[p['slug']])
+    body += bench_section(p, 'sec')
+    body += options_section(p, 'sec paper')
+    kinds = ''.join(f'<li><h3>{t}</h3><p>{d}</p><a class="lnk" href="contact.html?product={p["slug"]}#quote" data-product="{p["slug"]}" data-build="{E(t)}">Quote this label {I["arrow"]}</a></li>' for t, d in p['types'])
+    uses = ''.join(f'<li>{u}</li>' for u in p['uses'])
+    body += f'''<section class="sec" aria-labelledby="ty-h"><div class="wrap">
+  {shead(f'{p["name"]} we print', 'Common jobs in this range. Choose one and the quote form opens with it filled in.', 'ty-h')}
+  <ul class="kinds">{kinds}</ul>
+  <h3 class="sub">Who orders them</h3><ul class="chips">{uses}</ul>
+</div></section>
+<section class="sec paper" aria-labelledby="sk-h"><div class="wrap">
+  {shead('Which face stock for this range', 'The face stock decides what the label can survive, and which ribbon prints it best. If paper is enough for your product, we will say so.', 'sk-h', ('All materials', 'products.html#materials'))}
+  {stock_table(p['stocks'])}
+</div></section>'''
+    fr = ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in p['fail'])
+    body += f'''<section class="sec dark" aria-labelledby="fl-h"><div class="wrap">
+  {shead('What goes wrong, and what we change', 'Each one is settled before printing, not after the complaint.', 'fl-h')}
+  <div class="tscroll"><table class="ftab"><thead><tr><th scope="col">On the product</th><th scope="col">Why it happens</th><th scope="col">What we change</th></tr></thead><tbody>{fr}</tbody></table></div>
+  <div class="fcta"><p>Send a photo of the label that failed and the product it was on. We will tell you what to change.</p>{wacard('Send the photo', 'Hello, I would like to send a photo of a label that failed.')}</div>
+</div></section>'''
+    gal = [(p['img'], p['alt'])] + [g for g in p['gallery'] if g[0] != p['img']]
+    seen = set(); gal = [g for g in gal if not (g[0] in seen or seen.add(g[0]))][:6]
+    if len(gal) < 4:
+        gal += [x for x in PRESS if x[0] not in seen][:4 - len(gal)]
+    dk = dict(p['docket'])
+    rows = [('Supplied as', dk.get('Supplied as', 'Rolls or sheets, to your size')), ('Prints with', dk.get('Prints with', 'Your printer, or pre-printed by us')),
+            ('Proof first', 'Nothing goes to print until you approve the artwork, size, colour and finish.'), ('Repeat orders', 'We keep your specifications on file so the next order matches the last.')]
+    body += press_section('sec', gal, f'{p["name"]}, as they leave our unit', rows, ('See every range', 'products.html'))
+    body += faq_block(p['faqs'], f'Before you order {p["nav"].lower()}', cls='sec paper')
+    rel = [(f'{s}.html', PBY[s]['name'], PBY[s]['card']) for s in p['related']]
+    rel += [('resources.html', 'Artwork guide', 'Files, bleed, barcodes and roll direction'), ('products.html#materials', 'Choosing a face stock', 'Paper, PP, polyester, foil and hologram'), ('printers-ribbons.html', 'Printers and ribbons', 'Matched to the labels you buy')]
+    body += shelf(rel[:6], 'sec')
+    page(p['slug'] + '.html', f"{p['title']} | Sri Karpaga Labels", p['desc'], p['slug'], body,
+         [crumbs_ld(trail), {"@type": "Service", "name": p['name'], "serviceType": "Label printing", "description": p['desc'], "provider": {"@id": ORG_ID}, "areaServed": "IN", "url": BASE + p['slug'] + '.html', "image": BASE + 'assets/' + p['img']}, faq_ld(p['faqs'])])
+
+# ---- ready stock as a list with pictures ----
+# group -> (picture key, source image, crop box as fractions (l, t, r, b), alt, one line)
+STOCK_GROUP_INFO = [
+ ('Paper labels', 'paper', 'labels/ribbon-and-labels-800.jpg', (0.50, 0.12, 0.98, 0.88), 'A roll of plain white paper labels', 'Plain white paper labels on rolls, for barcode printers and hand use.'),
+ ('Thermal labels', 'thermal', 'labels/barcode-roll-800.jpg', (0.05, 0.05, 0.95, 0.95), 'A roll of thermal barcode labels', 'Direct thermal labels for printers that need no ribbon.'),
+ ('Colour stickers', 'colour', 'labels/plain-colour-rolls-800.jpg', (0.10, 0.08, 0.90, 0.92), 'Pink, orange and blue colour label rolls', 'Plain colour labels for colour coding and price marking.'),
+ ('Polyester labels', 'polyester', 'labels/foil-border-rolls-800.jpg', (0.05, 0.06, 0.95, 0.94), 'Rolls of white labels with coloured borders', 'Non-tearable polyester labels, plain or with a border.'),
+ ('Jewellery tags', 'jewellery', 'labels/jewellery-tag-rolls-800.jpg', (0.05, 0.06, 0.95, 0.94), 'Pink, yellow and green jewellery tag rolls', 'Fold-over jewellery tags for barcode printers, plain or with a colour or foil border.'),
+ ('Tags', 'tags', None, None, '', 'Plain synthetic tags, with or without a hole for a string.'),
+ ('Ribbons and rolls', 'ribbons', 'labels/ribbon-and-labels-800.jpg', (0.02, 0.06, 0.98, 0.94), 'A black barcode ribbon beside a roll of labels', 'Barcode ribbons in wax, wax-resin and resin, and thermal paper rolls.'),
+]
+
+def stock_pictures():
+    d = os.path.join(A, 'stock'); os.makedirs(d, exist_ok=True)
+    for g, key, src, box, alt, line in STOCK_GROUP_INFO:
+        if not src:
+            continue
+        im = Image.open(os.path.join(A, src)).convert('RGB')
+        w, h = im.size
+        l, t, r, b = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+        c = im.crop((l, t, r, b))
+        cw, ch = c.size
+        tw = min(cw, int(ch * 4 / 3)); th = int(tw * 3 / 4)
+        c = c.crop(((cw - tw) // 2, (ch - th) // 2, (cw - tw) // 2 + tw, (ch - th) // 2 + th)).resize((360, 270), Image.LANCZOS)
+        c.save(os.path.join(d, key + '.jpg'), quality=82, optimize=True, progressive=True)
+
+def stock_page():
+    trail = [('Home', 'index.html'), ('Labels', 'products.html'), ('Ready stock sizes', 'ready-stock.html')]
+    snap = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stock', 'snapshot.json'), encoding='utf-8'))
+    snap = [{k: r[k] for k in ('size', 'type', 'group')} for r in snap if r.get('show')]
+    groups = [{'name': g, 'key': key, 'img': f'assets/stock/{key}.jpg' if src else '', 'alt': alt, 'line': line} for g, key, src, box, alt, line in STOCK_GROUP_INFO]
+    chips = '<button type="button" class="gchip" aria-pressed="true" data-g="">All</button>' + ''.join(f'<button type="button" class="gchip" aria-pressed="false" data-g="{g}">{g}</button>' for g in STOCK_GROUPS)
+    body = phero(trail, 'Ready stock sizes', 'Plain labels, tags and ribbons we keep in stock at our Madurai unit. Our staff update this list every day. Find your size, then call or WhatsApp to confirm and collect.', ctas=False)
+    body += f'''<section class="sec stock-sec" aria-labelledby="sk-list"><div class="wrap">
+  <h2 id="sk-list" class="sr">Stock list</h2>
+  <div class="sbar">
+    <p class="live" data-state="loading"><i aria-hidden="true"></i><span>Loading today's stock</span></p>
+    <p class="scount" aria-live="polite"></p>
+  </div>
+  <div class="sctl">
+    <label class="ssearch"><span class="sr">Search sizes</span>{I['search']}<input type="search" id="sq" placeholder="Try 50 x 25, jewellery or ribbon" autocomplete="off" inputmode="search"></label>
+    <label class="stog"><input type="checkbox" id="sin"><span class="tg"><i></i></span>Hide out of stock</label>
+  </div>
+  <div class="gchips" role="group" aria-label="Filter by group">{chips}</div>
+  <div class="slist" id="slist" data-src="{STOCK_CSV}"><noscript><p>Turn on JavaScript to see the stock list, or call {PHONE1}.</p></noscript></div>
+  <div class="sempty" hidden><h3>We don't keep that size in stock</h3><p>We print any size to order. Send the size and quantity and we will give you a date.</p>{wacard('Ask about a size', 'Hello, I need labels in this size:')}</div>
+  <p class="snote">Stock moves through the day, so please confirm on a call or WhatsApp before you come to collect. Any size not listed here is made to order. Group photos show the kind of label; the small drawing on each row shows its shape and colour.</p>
+  <script type="application/json" id="stock-snap">{json.dumps(snap, ensure_ascii=False)}</script>
+  <script type="application/json" id="stock-groups">{json.dumps(groups, ensure_ascii=False)}</script>
+</div></section>'''
+    body += f'''<section class="sec paper" aria-labelledby="mo-h"><div class="wrap split">
+  <div class="copy"><h2 id="mo-h">Not on the list? We print it to order</h2>
+    <p style="margin-top:22px">Ready stock covers the sizes customers ask for most. Any other size, shape, stock or print is made to order at our unit, with a proof before printing.</p>
+    <div class="ctas"><a class="btn p" href="contact.html#quote">Get a quote for my size {AR}</a>{wacard()}</div></div>
+  <figure class="photo"><i class="ol" data-speed="0.06" aria-hidden="true"></i>{img('labels/plain-colour-rolls.jpg', 'Plain and colour label rolls')}</figure>
+</div></section>'''
+    page('ready-stock.html', 'Ready Stock Label Sizes in Madurai | Sri Karpaga Vinayagar Labels',
+         'Plain, thermal, polyester and jewellery labels, tags and barcode ribbons we keep in ready stock in Madurai, updated every day by our staff.',
+         'stock', body, [crumbs_ld(trail)])
+
 if __name__ == '__main__':
     import shutil
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(A, 'site.css'), 'w', encoding='utf-8') as f:
-        f.write('\n'.join(open(os.path.join(here, n), encoding='utf-8').read() for n in ('site7.css', 'site8.css', 'site9.css')))
+        f.write('\n'.join(open(os.path.join(here, n), encoding='utf-8').read() for n in ('site7.css', 'site8.css', 'site9.css', 'site10.css')))
     with open(os.path.join(A, 'site.js'), 'w', encoding='utf-8') as f:
         js7 = open(os.path.join(here, 'site7.js'), encoding='utf-8').read().replace("$$('[role=\"tablist\"]')", "$$('[role=\"tablist\"]:not([data-own])')")
         assert ':not([data-own])' in js7
-        f.write('\n'.join([js7] + [open(os.path.join(here, n), encoding='utf-8').read() for n in ('site8b.js', 'site9.js')]))
+        f.write('\n'.join([js7] + [open(os.path.join(here, n), encoding='utf-8').read() for n in ('site8b.js', 'site9.js', 'site10.js')]))
     fd = os.path.join(A, 'fonts')
     for n in ('archivo-var.woff2', 'OFL.txt', 'comic-neue-400.woff2', 'comic-neue-700.woff2', 'OFL-comic-neue.txt'):
         shutil.copy(os.path.join(here, 'fonts', n), os.path.join(fd, n))
@@ -930,6 +1341,7 @@ if __name__ == '__main__':
     for p in PRODUCTS:
         product_page(p)
     printers_page(); stock_page(); resources_page(); contact_page(); notfound(); seo_files(); menu_thumbs()
+    stock_pictures()
     # stamp the CSS and JS links with a content hash so browsers fetch the new files after each deploy
     import hashlib
     root = os.path.dirname(A)

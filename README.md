@@ -1,4 +1,4 @@
-# Sri Karpaga Vinayagar Labels: website (v9)
+# Sri Karpaga Vinayagar Labels: website (v10)
 
 A plain static website with 20 pages. It has no build step, framework or database, so you can upload this folder to any static host as it is. The only live data is the ready stock list, which the page reads from a Google Sheet that staff update.
 
@@ -7,7 +7,8 @@ The layout follows saiimpression.com, kept white with the brand orange:
 - a dark top bar with phone, WhatsApp and email
 - a sticky main bar with Labels, Industries and Company menus that open as large panels on hover or click, a "Printers & ribbons" pill, the call number and "Get a quote"
 - on phones, a slide-in menu with search and fold-out sections, and a fixed bottom bar (WhatsApp, Get a quote, Call)
-- the home page: a hero with a video of the label press, "What will your label go through?", industry pictures, labels we print, all ten ranges, a diagram of the press, the proof steps, the printer banner, common faults, FAQ, and the quote form with the map
+- each label range page: a job docket, "Where these labels are used" (pick a use and see what the label goes through and the build we would start with, drawn as layers), "Options for this range" (pick the face stock, finish, shape, adhesive and format and see a picture of it), the kinds we print, the face stock table, common faults, the press steps and FAQ
+- the home page: a hero with the words on the right and a video of the label press on the left, "What will your label go through?", industry pictures, labels we print, all ten ranges, a diagram of the press, the proof steps, the printer banner, common faults, FAQ, and the quote form with the map
 - a dark footer with an orange quote card and four link columns
 
 The titles (the large headings) use Archivo, a free font (licence in `assets/fonts/OFL.txt`) served from the site itself. Everything else stays in Comic Sans MS, with the free Comic Neue font (licence in `assets/fonts/OFL-comic-neue.txt`) used on phones and computers that do not have Comic Sans. In v9 the owner asked for a more professional look on the titles only.
@@ -39,13 +40,15 @@ No client logos or client names appear in the text.
 | Contact (quote form to WhatsApp or email, map) | contact.html |
 | Page not found | 404.html |
 
-## Look and movement (v9)
+## Look and movement (v10)
 
 - Plain, consistent frames: photographs with the same rounded corners, ink headings, one orange, no sticker shapes, no tilting cards, no gold.
 - The home hero plays a short, silent, looping video of the label web running through the press, behind a white fade so the words stay easy to read. A small button pauses it. It does not load for people who set "reduce motion" or "data saver", who see a still picture instead.
 - "What will your label go through?" steps through four cases on its own and shows the face stock, adhesive and finish for each. It stops when someone points at it or picks a case.
 - The range list drives a large picture with the range's spec beside it. On phones the list shows small pictures instead.
 - A drawing of the press shows a roll being printed, foiled, die-cut and rewound. It runs only while it is on screen, and pointing at a step lights that station.
+- On the range pages, "Where these labels are used" stacks the layers of the suggested label one by one when it comes into view. In "Options for this range" the picture changes as each option is picked. "Quote this build" and "Send on WhatsApp" carry the chosen build into the quote form or the WhatsApp message, so the customer does not have to type it again.
+- The options and suggested builds come only from what each range already lists (face stocks, finishes, adhesives and formats). Nothing new is offered. Size is left for the customer to tell us.
 - Inner pages: the photograph drifts slowly and the job docket rows settle in when the page opens. Sections below the fold fade up gently once.
 - Everything works without the movement.
 
@@ -60,6 +63,7 @@ https://docs.google.com/spreadsheets/d/1HH7yJ5TVw2F5rMbtMRLDDEv5MbvSG09yJPONN8w9
 - The first column, "Item (as staff know it)", is never shown on the site. Rates and prices are not in the sheet and never shown.
 - The sheet must stay shared as "Anyone with the link can view", or the page cannot read it. If it cannot, the page shows the saved list and asks customers to call.
 - The tab "How to update" in the sheet repeats these steps for staff.
+- The page shows the sizes as a list under each group. Each group has a picture (Tags has a drawing, as there is no photo of plain tags yet) and each row has a small drawing of that label at its real proportions, in its colour, on its liner. Ribbons and rolls show a roll.
 
 Other files:
 
@@ -71,13 +75,14 @@ assets/labels/                    product images (each in 1600 px and 800 px)
 assets/menu/                      small pictures for the menu panels
 assets/fonts/                     Archivo for titles and Comic Neue (free fonts, licences in OFL.txt and OFL-comic-neue.txt)
 assets/video/                     the press video (MP4, under 1 MB) and its still picture
+assets/stock/                     the group pictures on the ready stock page (cut from the product images)
 robots.txt, sitemap.xml           for Google
 _source/                          the page copy (content.py), generator (build.py), styles, script and the saved stock list; not needed on the host
 ```
 
 ## Product images
 
-The press video is a 5-second Kling AI clip made from the press picture, cut into a seamless 3-second loop and mirrored so the web runs on the right. Every image was made with Kling AI from the company's own label photos, in the style of the owner's example shot (label rolls on a plain light-grey backdrop), plus press, finishing and industry scenes. Some pictures show brand labels the company prints. Those brands are never named in the text or image descriptions, and the site never calls them clients. Each picture was checked up close; any with mismatched, warped or misplaced labels was redone or fixed by hand. The footer says "Product images are based on our own labels".
+The press video is a 5-second Kling AI clip made from the press picture, cut into a seamless 3-second loop so the label web runs on the left, beside the words. Every image was made with Kling AI from the company's own label photos, in the style of the owner's example shot (label rolls on a plain light-grey backdrop), plus press, finishing and industry scenes. Some pictures show brand labels the company prints. Those brands are never named in the text or image descriptions, and the site never calls them clients. Each picture was checked up close; any with mismatched, warped or misplaced labels was redone or fixed by hand. The footer says "Product images are based on our own labels".
 
 When real photos of the press, the unit or finished jobs are available, they can replace any file in `assets/labels/` under the same name.
 
